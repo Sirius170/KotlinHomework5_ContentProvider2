@@ -102,18 +102,21 @@ class MainActivity : AppCompatActivity() {
             // 若無輸入書名則條件為null，反之條件為特定書名
             val selection = name.ifEmpty { null }
             // 透過Resolver向Provider查詢書籍，並取得Cursor
-            val c = contentResolver.query(uri, null, selection, null, null)
-            c ?: return@setOnClickListener // 若Cursor為null則返回
-            c.moveToFirst() // 從第一筆開始輸出
-            items.clear() // 清空舊資料
-            showToast("共有${c.count}筆資料")
-            for (i in 0 until c.count) {
-                // 加入新資料
-                items.add("書名:${c.getString(0)}\t\t\t\t價格:${c.getInt(1)}")
-                c.moveToNext() // 移動到下一筆
+            contentResolver.query(
+                uri, null, selection, null, null
+            )?.use { cursor ->
+
+                items.clear()
+
+                while (cursor.moveToNext()) {
+                    val book = cursor.getString(0)
+                    val price = cursor.getInt(1)
+
+                    items.add("書名:$book 價格:$price")
+                }
             }
-            adapter.notifyDataSetChanged() // 更新列表資料
-            c.close() // 關閉Cursor
+
+            adapter.notifyDataSetChanged()
         }
     }
 
